@@ -1479,6 +1479,7 @@ dp_ct_est(struct xfi *xf,
       __be32 primary_ep = 0;
       __be32 secondary_ep = 0;
       __be32 mhvip = 0;
+      __be32 assoc_rip = 0;
       ct_sctp_pinfd_t *pss = &ss->sctp_cts[CT_DIR_IN];
       //ct_sctp_pinfd_t *pxss = &ss->sctp_cts[CT_DIR_OUT];
       ct_sctp_pinfd_t *tpxss = &tss->sctp_cts[CT_DIR_OUT];
@@ -1514,8 +1515,23 @@ dp_ct_est(struct xfi *xf,
             key->saddr[0] = pss->mh_host[i];
             key->daddr[0] = mhvip;
 
-            adat->ctd.xi.nat_rip[0] = mhvip;
-            adat->nat_act.rip[0] = mhvip;
+            /*
+             * For SCTP secondary associations, keep forward NAT source aligned
+             * with the primary flow behavior whenever possible.
+             *
+             * - fullnat path usually carries primary VIP in nat_act.rip (or 0)
+             * - onearm path carries interface/LAN source in nat_act.rip
+             *
+             * If primary flow rip differs from original VIP, inherit it for
+             * secondary association as well; otherwise keep secondary VIP.
+             */
+            assoc_rip = mhvip;
+            if (atdat->nat_act.rip[0] != 0 && atdat->nat_act.rip[0] != pss->odst) {
+              assoc_rip = atdat->nat_act.rip[0];
+            }
+
+            adat->ctd.xi.nat_rip[0] = assoc_rip;
+            adat->nat_act.rip[0] = assoc_rip;
             adat->ctd.xi.nat_xip[0] = secondary_ep;
             adat->nat_act.xip[0] = secondary_ep;
 
@@ -1550,8 +1566,13 @@ dp_ct_est(struct xfi *xf,
           key->saddr[0] = pss->mh_host[i];
           key->daddr[0] = mhvip;
 
-          adat->ctd.xi.nat_rip[0] = mhvip;
-          adat->nat_act.rip[0] = mhvip;
+          assoc_rip = mhvip;
+          if (atdat->nat_act.rip[0] != 0 && atdat->nat_act.rip[0] != pss->odst) {
+            assoc_rip = atdat->nat_act.rip[0];
+          }
+
+          adat->ctd.xi.nat_rip[0] = assoc_rip;
+          adat->nat_act.rip[0] = assoc_rip;
           adat->ctd.xi.nat_xip[0] = secondary_ep;
           adat->nat_act.xip[0] = secondary_ep;
 
