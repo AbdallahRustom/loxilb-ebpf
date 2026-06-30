@@ -1535,7 +1535,7 @@ dp_ct_est(struct xfi *xf,
             adat->ctd.xi.nat_xip[0] = secondary_ep;
             adat->nat_act.xip[0] = secondary_ep;
 
-            xkey->daddr[0] = mhvip;
+            xkey->daddr[0] = assoc_rip;
             xkey->saddr[0] = secondary_ep;
             axdat->ctd.xi.nat_xip[0] = mhvip;
             axdat->nat_act.xip[0] = mhvip;
@@ -1576,7 +1576,7 @@ dp_ct_est(struct xfi *xf,
           adat->ctd.xi.nat_xip[0] = secondary_ep;
           adat->nat_act.xip[0] = secondary_ep;
 
-          xkey->daddr[0] = mhvip;
+          xkey->daddr[0] = assoc_rip;
           xkey->saddr[0] = secondary_ep;
           axdat->ctd.xi.nat_xip[0] = mhvip;
           axdat->nat_act.xip[0] = mhvip;
